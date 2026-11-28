@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -10,6 +9,7 @@ import 'package:seek/features/meets/data/meet_providers.dart';
 import 'package:seek/features/meets/domain/entities/meet.dart';
 import 'package:seek/features/meets/domain/entities/rsvp.dart';
 import 'package:seek/features/profile/data/profile_providers.dart';
+import 'package:seek/features/notifications/data/notification_actions.dart';
 
 class MeetDetailScreen extends ConsumerWidget {
   const MeetDetailScreen({super.key, required this.meetId});
@@ -181,7 +181,8 @@ class MeetDetailScreen extends ConsumerWidget {
                           OutlinedButton(
                             onPressed: () => _runAction(
                               context,
-                              () => repository.leaveMeet(
+                              () => leaveMeetWithNotifications(
+                                ref,
                                 meetId: meetId,
                                 userId: userId,
                               ),
@@ -196,7 +197,8 @@ class MeetDetailScreen extends ConsumerWidget {
                                 ? null
                                 : () => _runAction(
                                     context,
-                                    () => repository.joinMeet(
+                                    () => joinMeetWithNotifications(
+                                      ref,
                                       meetId: meetId,
                                       userId: userId,
                                       userName: userName,
