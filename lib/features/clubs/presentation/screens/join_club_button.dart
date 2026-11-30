@@ -8,14 +8,10 @@ import 'package:seek/features/profile/data/profile_providers.dart';
 class JoinClubButton extends ConsumerStatefulWidget {
   final Club club;
 
-  /// Nama user yang disimpan ke data member saat join.
+  /// User name stored in the member record when joining.
   final String userName;
 
-  const JoinClubButton({
-    super.key,
-    required this.club,
-    this.userName = 'Pengguna',
-  });
+  const JoinClubButton({super.key, required this.club, this.userName = 'User'});
 
   @override
   ConsumerState<JoinClubButton> createState() => _JoinClubButtonState();
@@ -32,22 +28,22 @@ class _JoinClubButtonState extends ConsumerState<JoinClubButton> {
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('Keluar dari club?'),
-          content: Text('Kamu akan keluar dari ${widget.club.name}.'),
+          title: const Text('Leave club?'),
+          content: Text('You will leave ${widget.club.name}.'),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('Batal'),
+              child: const Text('Cancel'),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('Ya, keluar'),
+              child: const Text('Yes, leave'),
             ),
           ],
         ),
       );
       if (!mounted || confirmed != true) return;
-      await _run(action, 'Kamu keluar dari ${widget.club.name}');
+      await _run(action, 'You left ${widget.club.name}');
     } finally {
       _confirming = false;
     }
@@ -64,7 +60,7 @@ class _JoinClubButtonState extends ConsumerState<JoinClubButton> {
     } catch (_) {
       if (!mounted) return;
       messenger.showSnackBar(
-        const SnackBar(content: Text('Terjadi kesalahan, coba lagi')),
+        const SnackBar(content: Text('Something went wrong. Try again.')),
       );
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -81,10 +77,10 @@ class _JoinClubButtonState extends ConsumerState<JoinClubButton> {
     final repo = ref.read(clubRepositoryProvider);
 
     if (userId == null) {
-      return const FilledButton(onPressed: null, child: Text('Login dulu'));
+      return const FilledButton(onPressed: null, child: Text('Log in first'));
     }
 
-    // Owner nggak boleh keluar dari clubnya sendiri
+    // The owner cannot leave their own club.
     if (club.ownerId == userId) {
       return const OutlinedButton(onPressed: null, child: Text('Owner'));
     }
@@ -107,7 +103,7 @@ class _JoinClubButtonState extends ConsumerState<JoinClubButton> {
         onPressed: () => _confirmLeave(
           () => repo.leaveClub(clubId: club.id, userId: userId),
         ),
-        child: const Text('Keluar'),
+        child: const Text('Leave'),
       );
     }
 
@@ -118,9 +114,9 @@ class _JoinClubButtonState extends ConsumerState<JoinClubButton> {
           userId: userId,
           userName: profileName ?? widget.userName,
         ),
-        'Berhasil gabung ke ${club.name}',
+        'Successfully joined ${club.name}',
       ),
-      child: Text(club.isPrivate ? 'Gabung (Private)' : 'Gabung'),
+      child: Text(club.isPrivate ? 'Join (Private)' : 'Join'),
     );
   }
 }

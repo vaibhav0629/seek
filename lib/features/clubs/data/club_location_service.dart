@@ -12,7 +12,7 @@ class ClubLocationService {
   Future<Position> locate() async {
     if (!await Geolocator.isLocationServiceEnabled()) {
       throw const ClubLocationException(
-        'GPS belum aktif. Aktifkan lokasi perangkat lalu coba lagi.',
+        'GPS is disabled. Turn on device location and try again.',
       );
     }
     var permission = await Geolocator.checkPermission();
@@ -21,14 +21,14 @@ class ClubLocationService {
     }
     if (permission == LocationPermission.deniedForever) {
       throw const ClubLocationException(
-        'Izin lokasi diblokir. Izinkan lokasi melalui pengaturan aplikasi atau browser.',
+        'Location permission is blocked. Allow location access in your app or browser settings.',
         openSettings: true,
       );
     }
     if (permission == LocationPermission.denied ||
         permission == LocationPermission.unableToDetermine) {
       throw const ClubLocationException(
-        'Izin lokasi diperlukan untuk mencari club di sekitarmu.',
+        'Location permission is required to find clubs near you.',
       );
     }
     try {
@@ -40,7 +40,7 @@ class ClubLocationService {
       );
     } on TimeoutException {
       throw const ClubLocationException(
-        'Lokasi belum ditemukan. Coba lagi di tempat dengan sinyal GPS lebih baik.',
+        'Location could not be found. Try again where the GPS signal is stronger.',
       );
     }
   }

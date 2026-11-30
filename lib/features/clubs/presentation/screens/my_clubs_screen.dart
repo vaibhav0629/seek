@@ -30,17 +30,17 @@ class MyClubsScreen extends ConsumerWidget {
           ? FloatingActionButton.extended(
               onPressed: () => context.push(AppRoutes.newClub),
               icon: const Icon(Icons.add),
-              label: const Text('Buat Club'),
+              label: const Text('Create Club'),
             )
           : null,
       body: clubsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => const Center(child: Text('Gagal memuat club')),
+        error: (e, _) => const Center(child: Text('Failed to load clubs')),
         data: (clubs) {
           if (clubs.isEmpty) {
             return ClubEmptyState(
-              message: 'Kamu belum gabung club apa pun',
-              actionLabel: 'Buat Club',
+              message: 'You have not joined any clubs yet',
+              actionLabel: 'Create Club',
               onAction: () => context.push(AppRoutes.newClub),
             );
           }

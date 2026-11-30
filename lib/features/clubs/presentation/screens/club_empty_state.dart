@@ -7,7 +7,7 @@ class ClubEmptyState extends StatelessWidget {
 
   const ClubEmptyState({
     super.key,
-    this.message = 'Belum ada club',
+    this.message = 'No clubs yet',
     this.actionLabel,
     this.onAction,
   });
@@ -20,8 +20,11 @@ class ClubEmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.groups_outlined,
-                size: 72, color: Theme.of(context).colorScheme.outline),
+            Icon(
+              Icons.groups_outlined,
+              size: 72,
+              color: Theme.of(context).colorScheme.outline,
+            ),
             const SizedBox(height: 12),
             Text(message, style: Theme.of(context).textTheme.titleMedium),
             if (actionLabel != null) ...[

@@ -11,10 +11,10 @@ class ClubCompetitionsSection extends ConsumerWidget {
   final String clubId;
 
   String _statusLabel(CompetitionStatus s) => switch (s) {
-        CompetitionStatus.registration => 'Pendaftaran',
-        CompetitionStatus.inProgress => 'Berlangsung',
-        CompetitionStatus.finished => 'Selesai',
-      };
+    CompetitionStatus.registration => 'Registration',
+    CompetitionStatus.inProgress => 'In progress',
+    CompetitionStatus.finished => 'Finished',
+  };
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -27,7 +27,7 @@ class ClubCompetitionsSection extends ConsumerWidget {
       ),
       error: (e, _) => Padding(
         padding: const EdgeInsets.all(16),
-        child: Text('Gagal memuat turnamen: $e'),
+        child: Text('Failed to load competitions: $e'),
       ),
       data: (list) {
         if (list.isEmpty) {
@@ -35,7 +35,7 @@ class ClubCompetitionsSection extends ConsumerWidget {
             padding: EdgeInsets.fromLTRB(16, 8, 16, 0),
             child: Align(
               alignment: Alignment.centerLeft,
-              child: Text('Belum ada turnamen di club ini.'),
+              child: Text('There are no competitions in this club yet.'),
             ),
           );
         }
@@ -45,7 +45,7 @@ class ClubCompetitionsSection extends ConsumerWidget {
             const Padding(
               padding: EdgeInsets.fromLTRB(16, 16, 16, 8),
               child: Text(
-                'Turnamen',
+                'Competitions',
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
             ),
@@ -60,11 +60,10 @@ class ClubCompetitionsSection extends ConsumerWidget {
                   title: Text(c.title),
                   subtitle: Text(
                     '${c.sport} · ${_statusLabel(c.status)} · '
-                    '${c.playerIds.length}/${c.maxPlayers} pemain',
+                    '${c.playerIds.length}/${c.maxPlayers} players',
                   ),
                   trailing: const Icon(Icons.chevron_right),
-                  onTap: () =>
-                      context.push(AppRoutes.competition(c.id)),
+                  onTap: () => context.push(AppRoutes.competition(c.id)),
                 );
               },
             ),
