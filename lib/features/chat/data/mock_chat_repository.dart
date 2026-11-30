@@ -30,5 +30,18 @@ class MockChatRepository implements ChatRepository {
     );
   }
 
+  @override
+  Future<void> deleteMessage({
+    required String chatId,
+    required String messageId,
+    required String deletedBy,
+  }) async {
+    await mockDelay();
+    _messages.mutate((items) {
+      final index = items.indexWhere((m) => m.id == messageId && m.chatId == chatId);
+      if (index >= 0) items[index] = items[index].asDeleted(deletedBy);
+    });
+  }
+
   DateTime _time(DateTime? value) => value ?? DateTime.fromMillisecondsSinceEpoch(0);
 }

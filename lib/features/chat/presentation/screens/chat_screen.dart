@@ -5,6 +5,7 @@ import 'package:seek/core/widgets/empty_state.dart';
 import 'package:seek/core/widgets/loading_view.dart';
 import 'package:seek/features/auth/data/auth_providers.dart';
 import 'package:seek/features/chat/data/chat_providers.dart';
+import 'package:seek/features/chat/domain/chat_permissions.dart';
 import 'package:seek/features/chat/domain/entities/message.dart';
 import 'package:seek/features/chat/presentation/widgets/message_bubble.dart';
 import 'package:seek/features/chat/presentation/widgets/message_input.dart';
@@ -98,8 +99,16 @@ class _ChatViewState extends ConsumerState<_ChatView> {
 
   void _cancelReply() => setState(() => _replyingTo = null);
 
-  /// Long press on a message: Reply or Copy.
+  /// Long press on a message: Reply, Copy and (if allowed) Delete.
   void _showMessageMenu(Message message) {
+    final members = ref.read(clubMembersProvider(widget.clubId)).value ?? const [];
+    final canDelete = canDeleteMessage(
+      userId: ref.read(currentUserIdProvider),
+      message: message,
+      clubMembers: members,
+    );
+    final errorColor = Theme.of(context).colorScheme.error;
+
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -126,10 +135,61 @@ class _ChatViewState extends ConsumerState<_ChatView> {
                 );
               },
             ),
+            if (canDelete)
+              ListTile(
+                leading: Icon(Icons.delete_outline, color: errorColor),
+                title: Text('Delete', style: TextStyle(color: errorColor)),
+                onTap: () {
+                  Navigator.pop(sheetContext);
+                  _confirmDelete(message);
+                },
+              ),
           ],
         ),
       ),
     );
+  }
+
+  Future<void> _confirmDelete(Message message) async {
+    final userId = ref.read(currentUserIdProvider);
+    if (userId == null) return;
+    final isMine = message.senderId == userId;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete this message?'),
+        content: Text(
+          isMine
+              ? 'The message is removed for everyone. The club will see that you deleted it.'
+              : 'The message is removed for everyone. The club will see that an admin removed it.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    try {
+      await ref.read(chatRepositoryProvider).deleteMessage(
+            chatId: widget.clubId,
+            messageId: message.id,
+            deletedBy: userId,
+          );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not delete the message')),
+      );
+    }
   }
 
   Future<void> _send(String text) async {
@@ -185,6 +245,15 @@ class _ChatViewState extends ConsumerState<_ChatView> {
         final before = previous?.value?.length ?? 0;
         final after = next.value?.length ?? 0;
         if (after != before) _scrollToBottom();
+
+        // The message I was answering got deleted: stop the reply.
+        final replying = _replyingTo;
+        if (replying != null &&
+            (next.value?.any((m) => m.id == replying.id && m.isDeleted) ??
+                false) &&
+            mounted) {
+          setState(() => _replyingTo = null);
+        }
       },
     );
 
@@ -205,6 +274,11 @@ class _ChatViewState extends ConsumerState<_ChatView> {
                   message: 'Say hi to your club!',
                 );
               }
+              // Replies whose original was deleted show "This message was deleted".
+              final deletedIds = {
+                for (final m in messages)
+                  if (m.isDeleted) m.id,
+              };
               return ListView.builder(
                 controller: _scrollController,
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -219,9 +293,15 @@ class _ChatViewState extends ConsumerState<_ChatView> {
                     message: message,
                     isMine: message.senderId == userId,
                     showSenderName: showName,
-                    onReply: message.isSystem ? null : () => _startReply(message),
-                    onLongPress:
-                        message.isSystem ? null : () => _showMessageMenu(message),
+                    quoteDeleted: message.isReply &&
+                        deletedIds.contains(message.replyToId),
+                    // No reply or menu on system messages and deleted messages.
+                    onReply: message.isSystem || message.isDeleted
+                        ? null
+                        : () => _startReply(message),
+                    onLongPress: message.isSystem || message.isDeleted
+                        ? null
+                        : () => _showMessageMenu(message),
                   );
                 },
               );

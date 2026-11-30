@@ -34,4 +34,24 @@ class FirestoreChatRepository implements ChatRepository {
     }
     await doc.set(data);
   }
+
+  @override
+  Future<void> deleteMessage({
+    required String chatId,
+    required String messageId,
+    required String deletedBy,
+  }) {
+    // The text is really removed (not just hidden), and so is the quote,
+    // if the deleted message was a reply.
+    return _messages(chatId).doc(messageId).update({
+      'isDeleted': true,
+      'deletedBy': deletedBy,
+      'deletedAt': FieldValue.serverTimestamp(),
+      'text': '',
+      'replyToId': FieldValue.delete(),
+      'replyToSenderId': FieldValue.delete(),
+      'replyToSenderName': FieldValue.delete(),
+      'replyToText': FieldValue.delete(),
+    });
+  }
 }

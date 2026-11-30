@@ -16,6 +16,11 @@ class Message {
   final String? replyToSenderName;
   final String? replyToText;
 
+  // A deleted message stays in the chat as a trace ("This message was deleted").
+  // Its text is emptied for good. deletedBy is who deleted it.
+  final bool isDeleted;
+  final String? deletedBy;
+
   const Message({
     required this.id,
     required this.chatId,
@@ -28,6 +33,8 @@ class Message {
     this.replyToSenderId,
     this.replyToSenderName,
     this.replyToText,
+    this.isDeleted = false,
+    this.deletedBy,
   });
 
   bool get isReply => replyToId != null;
@@ -51,6 +58,8 @@ class Message {
         replyToSenderId: map['replyToSenderId'] as String?,
         replyToSenderName: map['replyToSenderName'] as String?,
         replyToText: map['replyToText'] as String?,
+        isDeleted: map['isDeleted'] as bool? ?? false,
+        deletedBy: map['deletedBy'] as String?,
       );
 
   Map<String, dynamic> toMap() => {
@@ -65,6 +74,9 @@ class Message {
         if (replyToSenderId != null) 'replyToSenderId': replyToSenderId,
         if (replyToSenderName != null) 'replyToSenderName': replyToSenderName,
         if (replyToText != null) 'replyToText': replyToText,
+        // Only written for deleted messages.
+        if (isDeleted) 'isDeleted': true,
+        if (deletedBy != null) 'deletedBy': deletedBy,
       };
 
   /// The same message with another id or send time (everything else is kept).
@@ -80,5 +92,21 @@ class Message {
         replyToSenderId: replyToSenderId,
         replyToSenderName: replyToSenderName,
         replyToText: replyToText,
+        isDeleted: isDeleted,
+        deletedBy: deletedBy,
+      );
+
+  /// The same message after it was deleted by [by]: the text and the quote are
+  /// gone, but the sender, the time and the place in the chat stay.
+  Message asDeleted(String by) => Message(
+        id: id,
+        chatId: chatId,
+        senderId: senderId,
+        senderName: senderName,
+        text: '',
+        sentAt: sentAt,
+        isSystem: isSystem,
+        isDeleted: true,
+        deletedBy: by,
       );
 }

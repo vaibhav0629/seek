@@ -5,12 +5,16 @@ import 'package:seek/features/chat/presentation/widgets/quoted_message.dart';
 /// One chat message. My messages are on the right, others on the left.
 /// System messages (isSystem) are shown as small centered text.
 /// A reply shows the quoted message on top. Swipe right = reply, long press = menu.
+/// A deleted message is shown as a small note: "This message was deleted".
 class MessageBubble extends StatelessWidget {
   final Message message;
   final bool isMine;
   final bool showSenderName;
   final VoidCallback? onReply;
   final VoidCallback? onLongPress;
+
+  /// True when this is a reply and the message it answers was deleted since.
+  final bool quoteDeleted;
 
   const MessageBubble({
     super.key,
@@ -19,7 +23,16 @@ class MessageBubble extends StatelessWidget {
     this.showSenderName = true,
     this.onReply,
     this.onLongPress,
+    this.quoteDeleted = false,
   });
+
+  /// "You deleted this message" / "This message was deleted", or the admin text.
+  String get _deletedLabel {
+    final byAuthor =
+        message.deletedBy == null || message.deletedBy == message.senderId;
+    if (!byAuthor) return 'This message was removed by an admin';
+    return isMine ? 'You deleted this message' : 'This message was deleted';
+  }
 
   String _formatTime(DateTime? time) {
     if (time == null) return '';
@@ -42,6 +55,36 @@ class MessageBubble extends StatelessWidget {
             message.text,
             textAlign: TextAlign.center,
             style: theme.textTheme.bodySmall?.copyWith(color: theme.hintColor),
+          ),
+        ),
+      );
+    }
+
+    if (message.isDeleted) {
+      return Align(
+        alignment: isMine ? Alignment.centerRight : Alignment.centerLeft,
+        child: Container(
+          margin: const EdgeInsets.symmetric(vertical: 2),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
+            border: Border.all(color: colors.outlineVariant),
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.block, size: 16, color: theme.hintColor),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  _deletedLabel,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.hintColor,
+                    fontStyle: FontStyle.italic,
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       );
@@ -97,6 +140,7 @@ class MessageBubble extends StatelessWidget {
                     senderName: message.replyToSenderName ?? 'Someone',
                     text: message.replyToText ?? '',
                     onColoredBubble: isMine,
+                    isDeleted: quoteDeleted,
                   ),
                 Text(
                   message.text,

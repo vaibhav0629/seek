@@ -2,16 +2,19 @@ import 'package:flutter/material.dart';
 
 /// The small quote at the top of a reply: who wrote the message and what it said.
 /// [onColoredBubble] is true inside my own (colored) bubble.
+/// [isDeleted]: the quoted message was deleted since, so its text is not shown.
 class QuotedMessage extends StatelessWidget {
   final String senderName;
   final String text;
   final bool onColoredBubble;
+  final bool isDeleted;
 
   const QuotedMessage({
     super.key,
     required this.senderName,
     required this.text,
     this.onColoredBubble = false,
+    this.isDeleted = false,
   });
 
   @override
@@ -48,10 +51,13 @@ class QuotedMessage extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        text,
+                        isDeleted ? 'This message was deleted' : text,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall?.copyWith(color: textColor),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: textColor,
+                          fontStyle: isDeleted ? FontStyle.italic : null,
+                        ),
                       ),
                     ],
                   ),
