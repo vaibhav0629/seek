@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:seek/core/widgets/empty_state.dart';
 import 'package:seek/core/widgets/loading_view.dart';
@@ -62,6 +63,9 @@ class _ChatView extends ConsumerStatefulWidget {
 class _ChatViewState extends ConsumerState<_ChatView> {
   final _scrollController = ScrollController();
 
+  // The message the user is answering right now (null = a normal message).
+  Message? _replyingTo;
+
   @override
   void initState() {
     super.initState();
@@ -87,11 +91,56 @@ class _ChatViewState extends ConsumerState<_ChatView> {
     });
   }
 
+  void _startReply(Message message) {
+    HapticFeedback.selectionClick();
+    setState(() => _replyingTo = message);
+  }
+
+  void _cancelReply() => setState(() => _replyingTo = null);
+
+  /// Long press on a message: Reply or Copy.
+  void _showMessageMenu(Message message) {
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.reply),
+              title: const Text('Reply'),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                _startReply(message);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.copy),
+              title: const Text('Copy'),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                Clipboard.setData(ClipboardData(text: message.text));
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Copied')),
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Future<void> _send(String text) async {
     final userId = ref.read(currentUserIdProvider);
     if (userId == null) return;
     // The sender's name comes from the profile.
     final name = ref.read(currentUserProvider).value?.displayName ?? 'Player';
+
+    // Take the reply now and clear the bar, so it is gone as soon as it is sent.
+    final reply = _replyingTo;
+    if (reply != null) setState(() => _replyingTo = null);
 
     try {
       await ref.read(chatRepositoryProvider).sendMessage(
@@ -101,15 +150,20 @@ class _ChatViewState extends ConsumerState<_ChatView> {
               senderId: userId,
               senderName: name,
               text: text,
+              replyToId: reply?.id,
+              replyToSenderId: reply?.senderId,
+              replyToSenderName: reply?.senderName,
+              replyToText: reply == null ? null : Message.snippetOf(reply.text),
             ),
           );
-      // Tell the other members of the club.
+      // Tell the other members of the club (the one answered gets its own text).
       await notifyClubMembers(
         ref,
         clubId: widget.clubId,
         senderId: userId,
         senderName: name,
         text: text,
+        replyToSenderId: reply?.senderId,
       );
     } catch (_) {
       if (!mounted) return;
@@ -165,13 +219,20 @@ class _ChatViewState extends ConsumerState<_ChatView> {
                     message: message,
                     isMine: message.senderId == userId,
                     showSenderName: showName,
+                    onReply: message.isSystem ? null : () => _startReply(message),
+                    onLongPress:
+                        message.isSystem ? null : () => _showMessageMenu(message),
                   );
                 },
               );
             },
           ),
         ),
-        MessageInput(onSend: _send),
+        MessageInput(
+          onSend: _send,
+          replyingTo: _replyingTo,
+          onCancelReply: _cancelReply,
+        ),
       ],
     );
   }

@@ -19,16 +19,12 @@ class MockChatRepository implements ChatRepository {
   @override
   Future<void> sendMessage(Message message) async {
     await mockDelay();
+    // copyWith keeps every field, including the reply.
     _messages.mutate(
       (items) => items.add(
-        Message(
+        message.copyWith(
           id: message.id.isEmpty ? mockId('message') : message.id,
-          chatId: message.chatId,
-          senderId: message.senderId,
-          senderName: message.senderName,
-          text: message.text,
           sentAt: message.sentAt ?? DateTime.now(),
-          isSystem: message.isSystem,
         ),
       ),
     );
