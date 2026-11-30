@@ -41,7 +41,7 @@ class _CreateClubScreenState extends ConsumerState<CreateClubScreen> {
             content: Text(
               error is ClubLocationException
                   ? error.message
-                  : 'Gagal mengambil lokasi. Coba lagi.',
+                  : 'Failed to get location. Try again.',
             ),
           ),
         );
@@ -69,7 +69,7 @@ class _CreateClubScreenState extends ConsumerState<CreateClubScreen> {
 
     if (userId == null) {
       messenger.showSnackBar(
-        const SnackBar(content: Text('Kamu harus login dulu')),
+        const SnackBar(content: Text('You must log in first')),
       );
       return;
     }
@@ -103,7 +103,7 @@ class _CreateClubScreenState extends ConsumerState<CreateClubScreen> {
 
       if (!mounted) return;
       messenger.showSnackBar(
-        SnackBar(content: Text('Club "${club.name}" berhasil dibuat')),
+        SnackBar(content: Text('Club "${club.name}" was created successfully')),
       );
 
       // 4. Pindah ke halaman detail club yang baru dibuat
@@ -112,7 +112,7 @@ class _CreateClubScreenState extends ConsumerState<CreateClubScreen> {
       if (!mounted) return;
       final message = error is StateError
           ? error.message
-          : 'Gagal membuat club, coba lagi';
+          : 'Failed to create club. Try again.';
       messenger.showSnackBar(SnackBar(content: Text(message.toString())));
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -122,7 +122,7 @@ class _CreateClubScreenState extends ConsumerState<CreateClubScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Buat Club')),
+      appBar: AppBar(title: const Text('Create Club')),
       body: SafeArea(
         child: Form(
           key: _formKey,
@@ -141,8 +141,8 @@ class _CreateClubScreenState extends ConsumerState<CreateClubScreen> {
                 ),
                 validator: (v) {
                   final text = v?.trim() ?? '';
-                  if (text.isEmpty) return 'Nama club wajib diisi';
-                  if (text.length < 3) return 'Minimal 3 karakter';
+                  if (text.isEmpty) return 'Club name is required';
+                  if (text.length < 3) return 'At least 3 characters';
                   return null;
                 },
               ),
@@ -151,7 +151,7 @@ class _CreateClubScreenState extends ConsumerState<CreateClubScreen> {
                 initialValue:
                     _sport, // kalau merah (Flutter lama), ganti 'value'
                 decoration: const InputDecoration(
-                  labelText: 'Olahraga',
+                  labelText: 'Sport',
                   prefixIcon: Icon(Icons.sports_outlined),
                   border: OutlineInputBorder(),
                 ),
@@ -176,7 +176,7 @@ class _CreateClubScreenState extends ConsumerState<CreateClubScreen> {
                     )
                     .toList(),
                 onChanged: (value) => setState(() => _city = value),
-                validator: (value) => value == null ? 'Pilih kota' : null,
+                validator: (value) => value == null ? 'Select a city' : null,
               ),
               const SizedBox(height: 16),
               TextFormField(
@@ -184,18 +184,18 @@ class _CreateClubScreenState extends ConsumerState<CreateClubScreen> {
                 maxLines: 4,
                 maxLength: 200,
                 decoration: const InputDecoration(
-                  labelText: 'Deskripsi (opsional)',
+                  labelText: 'Description (optional)',
                   alignLabelWithHint: true,
                   border: OutlineInputBorder(),
                 ),
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Lokasi club untuk Near Me'),
+                title: const Text('Club location for Near Me'),
                 subtitle: Text(
                   _location == null
-                      ? 'Opsional. Aktifkan saat berada di tempat club berkumpul. Koordinat tempat ini akan digunakan untuk pencarian publik.'
-                      : 'Lokasi tersimpan: ${_location!.latitude.toStringAsFixed(5)}, ${_location!.longitude.toStringAsFixed(5)}',
+                      ? 'Optional. Enable this while at the club location. These coordinates will be used for public searches.'
+                      : 'Saved location: ${_location!.latitude.toStringAsFixed(5)}, ${_location!.longitude.toStringAsFixed(5)}',
                 ),
                 value: _location != null,
                 onChanged: _locating || _saving
@@ -211,9 +211,9 @@ class _CreateClubScreenState extends ConsumerState<CreateClubScreen> {
               if (_locating) const LinearProgressIndicator(),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Club private'),
+                title: const Text('Private club'),
                 subtitle: const Text(
-                  'Club private tidak muncul di halaman Discover',
+                  'Private clubs do not appear on the Discover page',
                 ),
                 value: _isPrivate,
                 onChanged: (v) => setState(() => _isPrivate = v),
@@ -227,7 +227,7 @@ class _CreateClubScreenState extends ConsumerState<CreateClubScreen> {
                         height: 20,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : const Text('Buat Club'),
+                    : const Text('Create Club'),
               ),
             ],
           ),

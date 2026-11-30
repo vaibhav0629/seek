@@ -19,28 +19,29 @@ class ClubMemberTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final initial =
-    member.userName.isNotEmpty ? member.userName[0].toUpperCase() : '?';
+    final initial = member.userName.isNotEmpty
+        ? member.userName[0].toUpperCase()
+        : '?';
 
     return ListTile(
       leading: CircleAvatar(child: Text(initial)),
-      title: Text(member.userName.isEmpty ? 'Tanpa nama' : member.userName),
+      title: Text(member.userName.isEmpty ? 'Unnamed' : member.userName),
       subtitle: Text(_roleLabel()),
       trailing: showActions
           ? PopupMenuButton<MemberAction>(
-        onSelected: (action) => onAction?.call(action),
-        itemBuilder: (_) => [
-          if (member.role != ClubRole.admin)
-            const PopupMenuItem(
-              value: MemberAction.promote,
-              child: Text('Jadikan admin'),
-            ),
-          const PopupMenuItem(
-            value: MemberAction.kick,
-            child: Text('Keluarkan'),
-          ),
-        ],
-      )
+              onSelected: (action) => onAction?.call(action),
+              itemBuilder: (_) => [
+                if (member.role != ClubRole.admin)
+                  const PopupMenuItem(
+                    value: MemberAction.promote,
+                    child: Text('Make admin'),
+                  ),
+                const PopupMenuItem(
+                  value: MemberAction.kick,
+                  child: Text('Remove'),
+                ),
+              ],
+            )
           : null,
     );
   }

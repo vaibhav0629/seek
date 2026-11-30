@@ -61,7 +61,7 @@ class MockClubRepository implements ClubRepository {
       (existing) => existing.name.trim().toLowerCase() == normalizedName,
     );
     if (duplicate) {
-      throw StateError('Nama club sudah digunakan');
+      throw StateError('Club name is already in use');
     }
 
     final id = club.id.isEmpty ? mockId('club') : club.id;
@@ -115,7 +115,7 @@ class MockClubRepository implements ClubRepository {
       orElse: () => null,
     );
     if (club?.ownerId == userId) {
-      throw StateError('Owner harus mentransfer kepemilikan sebelum keluar');
+      throw StateError('The owner must transfer ownership before leaving');
     }
 
     final before = _members.items.length;

@@ -24,13 +24,13 @@ class ClubDetailScreen extends ConsumerWidget {
       ),
       error: (e, _) => Scaffold(
         appBar: AppBar(),
-        body: const Center(child: Text('Gagal memuat club')),
+        body: const Center(child: Text('Failed to load club')),
       ),
       data: (club) {
         if (club == null) {
           return Scaffold(
             appBar: AppBar(),
-            body: const Center(child: Text('Club tidak ditemukan')),
+            body: const Center(child: Text('Club not found')),
           );
         }
 
@@ -45,10 +45,13 @@ class ClubDetailScreen extends ConsumerWidget {
               ),
             ],
           ),
-          
+
           body: Column(
             children: [
-              ClubHeader(club: club, action: JoinClubButton(club: club)),
+              ClubHeader(
+                club: club,
+                action: JoinClubButton(club: club),
+              ),
               ClubCompetitionsSection(clubId: club.id),
               const Padding(
                 padding: EdgeInsets.fromLTRB(16, 16, 16, 8),

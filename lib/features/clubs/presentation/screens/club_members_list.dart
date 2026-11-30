@@ -18,10 +18,10 @@ class ClubMembersList extends ConsumerWidget {
 
     return membersAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, _) => const Center(child: Text('Gagal memuat member')),
+      error: (e, _) => const Center(child: Text('Failed to load members')),
       data: (data) {
         if (data.isEmpty) {
-          return const Center(child: Text('Belum ada member'));
+          return const Center(child: Text('No members yet'));
         }
 
         // Salin dulu sebelum sort, urutan: owner, admin, member
@@ -69,7 +69,7 @@ class ClubMembersList extends ConsumerWidget {
           await repo.promoteMember(clubId: club.id, userId: member.userId);
           if (!context.mounted) return;
           messenger.showSnackBar(
-            SnackBar(content: Text('${member.userName} jadi admin')),
+            SnackBar(content: Text('${member.userName} is now an admin')),
           );
         case MemberAction.kick:
           final confirmed = await _confirmKick(context, member);
@@ -77,7 +77,7 @@ class ClubMembersList extends ConsumerWidget {
           await repo.kickMember(clubId: club.id, userId: member.userId);
           if (!context.mounted) return;
           messenger.showSnackBar(
-            SnackBar(content: Text('${member.userName} dikeluarkan')),
+            SnackBar(content: Text('${member.userName} was removed')),
           );
       }
     } catch (error) {
@@ -93,16 +93,16 @@ class ClubMembersList extends ConsumerWidget {
     return showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Keluarkan member?'),
-        content: Text('${member.userName} akan dikeluarkan dari club.'),
+        title: const Text('Remove member?'),
+        content: Text('${member.userName} will be removed from the club.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Batal'),
+            child: const Text('Cancel'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Keluarkan'),
+            child: const Text('Remove'),
           ),
         ],
       ),

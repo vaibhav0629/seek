@@ -49,19 +49,19 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Keluar'));
+    await tester.tap(find.text('Leave'));
     await tester.pumpAndSettle();
-    expect(find.text('Keluar dari club?'), findsOneWidget);
+    expect(find.text('Leave club?'), findsOneWidget);
     expect(repository.leaveCalls, 0);
-    await tester.tap(find.text('Batal'));
+    await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(repository.leaveCalls, 0);
-    await tester.tap(find.text('Keluar'));
+    await tester.tap(find.text('Leave'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Ya, keluar'));
+    await tester.tap(find.text('Yes, leave'));
     await tester.pumpAndSettle();
     expect(repository.leaveCalls, 1);
-    expect(find.text('Kamu keluar dari Test Club'), findsOneWidget);
+    expect(find.text('You left Test Club'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

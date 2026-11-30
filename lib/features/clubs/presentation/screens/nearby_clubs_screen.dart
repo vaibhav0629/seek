@@ -35,9 +35,7 @@ class _NearbyClubsScreenState extends ConsumerState<NearbyClubsScreen> {
     } catch (error) {
       if (!mounted) return;
       setState(() {
-        _error = error is ClubLocationException
-            ? error.message
-            : 'Gagal mengambil lokasi. Periksa izin lokasi dan coba lagi.';
+        _error = error is ClubLocationException ? error.message : 'Failed to get location. Check location permissions and try again.';
         _settings = error is ClubLocationException && error.openSettings;
       });
     } finally {
@@ -73,7 +71,7 @@ class _NearbyClubsScreenState extends ConsumerState<NearbyClubsScreen> {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'Temukan teman main\ndi sekitarmu',
+                  'Find people to play with\nnear you',
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: colors.onPrimaryContainer,
@@ -81,7 +79,7 @@ class _NearbyClubsScreenState extends ConsumerState<NearbyClubsScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Cari club terdekat dan mulai olahraga bersama. Lokasi hanya diakses saat kamu menekan tombol.',
+                  'Find nearby clubs and start playing together. Your location is only accessed when you press the button.',
                   style: TextStyle(color: colors.onPrimaryContainer),
                 ),
                 const SizedBox(height: 20),
@@ -96,16 +94,16 @@ class _NearbyClubsScreenState extends ConsumerState<NearbyClubsScreen> {
                       : const Icon(Icons.my_location),
                   label: Text(
                     _loading
-                        ? 'Mencari lokasi...'
+                        ? 'Finding your location...'
                         : position == null
-                        ? 'Gunakan lokasi saya'
-                        : 'Perbarui lokasi',
+                        ? 'Use my location'
+                        : 'Update location',
                   ),
                 ),
                 if (position != null) ...[
                   const SizedBox(height: 8),
                   Text(
-                    'Lokasi ditemukan • Akurasi ±${position.accuracy.round()} m',
+                    'Location found • Accuracy ±${position.accuracy.round()} m',
                     style: TextStyle(color: colors.onPrimaryContainer),
                   ),
                 ],
@@ -128,7 +126,7 @@ class _NearbyClubsScreenState extends ConsumerState<NearbyClubsScreen> {
                           /* Browser settings must be opened manually. */
                         }
                       },
-                      child: const Text('Buka pengaturan'),
+                      child: const Text('Open settings'),
                     ),
                 ],
               ),
@@ -138,17 +136,14 @@ class _NearbyClubsScreenState extends ConsumerState<NearbyClubsScreen> {
             onChanged: (value) => setState(() => _query = value),
             decoration: const InputDecoration(
               prefixIcon: Icon(Icons.search),
-              hintText: 'Cari nama club, olahraga, atau kota',
+              hintText: 'Search by club name, sport, or city',
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.all(Radius.circular(16)),
               ),
             ),
           ),
           const SizedBox(height: 20),
-          Text(
-            'Radius pencarian',
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
+          Text('Search radius', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -172,12 +167,12 @@ class _NearbyClubsScreenState extends ConsumerState<NearbyClubsScreen> {
                   Icon(Icons.explore_outlined, size: 48),
                   SizedBox(height: 12),
                   Text(
-                    'Mulai dari lokasimu',
+                    'Start with your location',
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                   SizedBox(height: 8),
                   Text(
-                    'Tekan “Gunakan lokasi saya” untuk melihat club dalam radius pilihanmu.',
+                    'Press “Use my location” to see clubs within your selected radius.',
                     textAlign: TextAlign.center,
                   ),
                 ],
@@ -188,10 +183,10 @@ class _NearbyClubsScreenState extends ConsumerState<NearbyClubsScreen> {
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (_, _) => Column(
                 children: [
-                  const Text('Club belum berhasil dimuat.'),
+                  const Text('Failed to load clubs.'),
                   TextButton(
                     onPressed: () => ref.invalidate(clubsProvider),
-                    child: const Text('Coba lagi'),
+                    child: const Text('Try again'),
                   ),
                 ],
               ),
@@ -210,18 +205,18 @@ class _NearbyClubsScreenState extends ConsumerState<NearbyClubsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${results.length} club ditemukan',
+                      '${results.length} clubs found',
                       style: Theme.of(context).textTheme.titleMedium
                           ?.copyWith(fontWeight: FontWeight.bold),
                     ),
                     const Text(
-                      'Terdekat dahulu • Jarak garis lurus, bukan rute perjalanan',
+                      'Nearest first • Straight-line distance, not travel routes',
                     ),
                     if (missing > 0)
                       Padding(
                         padding: const EdgeInsets.only(top: 8),
                         child: Text(
-                          '$missing club belum memiliki koordinat dan tidak ditampilkan.',
+                          '$missing clubs do not have coordinates and are hidden.',
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                       ),
@@ -234,10 +229,10 @@ class _NearbyClubsScreenState extends ConsumerState<NearbyClubsScreen> {
                             children: [
                               Icon(Icons.travel_explore, size: 48),
                               SizedBox(height: 12),
-                              Text('Belum ada club di area ini'),
+                              Text('No clubs in this area'),
                               SizedBox(height: 8),
                               Text(
-                                'Perbesar radius atau ubah kata pencarian.',
+                                'Increase the radius or change your search.',
                                 textAlign: TextAlign.center,
                               ),
                             ],
@@ -256,7 +251,7 @@ class _NearbyClubsScreenState extends ConsumerState<NearbyClubsScreen> {
                                 size: 16,
                               ),
                               label: Text(
-                                '${result.distanceKm.toStringAsFixed(1)} km dari lokasimu',
+                                '${result.distanceKm.toStringAsFixed(1)} km from your location',
                               ),
                             ),
                             ClubCard(

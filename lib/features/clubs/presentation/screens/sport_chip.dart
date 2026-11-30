@@ -53,7 +53,7 @@ class SportChip extends StatelessWidget {
           Icon(style.icon, size: 14, color: style.color),
           const SizedBox(width: 4),
           Text(
-            sport.isEmpty ? 'Olahraga' : sport,
+            sport.isEmpty ? 'Sport' : sport,
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
