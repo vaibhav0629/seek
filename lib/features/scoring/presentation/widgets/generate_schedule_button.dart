@@ -4,7 +4,7 @@ import 'package:seek/features/meets/domain/entities/rsvp.dart';
 import 'package:seek/features/scoring/data/match_providers.dart';
 import 'package:seek/features/scoring/domain/round_robin.dart';
 
-/// Membuat jadwal round robin dari RSVP status [going] lalu menyimpan ke repo.
+/// Generates and saves a round-robin schedule from going RSVP entries.
 class GenerateScheduleButton extends ConsumerStatefulWidget {
   const GenerateScheduleButton({
     super.key,
@@ -31,7 +31,7 @@ class _GenerateScheduleButtonState extends ConsumerState<GenerateScheduleButton>
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Minimal 2 peserta dengan status going untuk jadwal.'),
+          content: Text('At least 2 players with going status are required.'),
         ),
       );
       return;
@@ -47,19 +47,19 @@ class _GenerateScheduleButtonState extends ConsumerState<GenerateScheduleButton>
       if (matches.isEmpty) {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Tidak ada match yang bisa dibuat.')),
+          const SnackBar(content: Text('No matches could be generated.')),
         );
         return;
       }
       await ref.read(matchRepositoryProvider).saveMatches(matches);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Jadwal dibuat (${matches.length} match).')),
+        SnackBar(content: Text('Schedule generated (${matches.length} matches).')),
       );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Gagal membuat jadwal: $e')),
+        SnackBar(content: Text('Failed to generate schedule: $e')),
       );
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -80,7 +80,7 @@ class _GenerateScheduleButtonState extends ConsumerState<GenerateScheduleButton>
               child: CircularProgressIndicator(strokeWidth: 2),
             )
           : const Icon(Icons.event_note),
-      label: Text(_busy ? 'Membuat jadwal...' : 'Generate jadwal round robin'),
+      label: Text(_busy ? 'Generating schedule...' : 'Generate round-robin schedule'),
     );
   }
 }

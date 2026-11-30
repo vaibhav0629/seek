@@ -4,7 +4,7 @@ import 'package:seek/features/scoring/domain/round_robin.dart';
 
 void main() {
   group('goingPlayerIdsFromRsvps', () {
-    test('hanya status going, urut joinedAt lalu userId', () {
+    test('going status only, ordered by joinedAt then userId', () {
       final ids = goingPlayerIdsFromRsvps([
         Rsvp(
           meetId: 'm1',
@@ -39,7 +39,7 @@ void main() {
   });
 
   group('teamsForMeetRoundRobin', () {
-    test('basketball: satu pemain satu tim', () {
+    test('basketball: one player per team', () {
       final teams = teamsForMeetRoundRobin(
         sport: 'Basketball',
         playerIds: ['a', 'b', 'c'],
@@ -51,7 +51,7 @@ void main() {
       ]);
     });
 
-    test('padel genap >=4: pasangan ganda', () {
+    test('padel with an even roster of 4+: doubles pairs', () {
       final teams = teamsForMeetRoundRobin(
         sport: 'Padel',
         playerIds: ['a', 'b', 'c', 'd'],
@@ -64,7 +64,7 @@ void main() {
   });
 
   group('generateRoundRobin', () {
-    test('3 tim → 3 match (tanpa bye)', () {
+    test('3 teams → 3 matches (byes skipped)', () {
       final matches = generateRoundRobin(
         teams: [
           ['t1'],
@@ -82,7 +82,7 @@ void main() {
       });
     });
 
-    test('generateMeetRoundRobin mengisi meetId', () {
+    test('generateMeetRoundRobin sets meetId', () {
       final matches = generateMeetRoundRobin(
         meetId: 'm1',
         sport: 'Basketball',

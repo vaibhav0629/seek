@@ -1,8 +1,8 @@
 import 'package:seek/features/scoring/domain/entities/game_match.dart';
 
-/// Mengembalikan daftar match yang perlu disimpan setelah [finished] selesai:
-/// match itu sendiri, dan match berikutnya dengan pemenang sudah dimasukkan.
-/// Kalau seri atau tidak ada nextMatchId, hanya match itu yang dikembalikan.
+/// Returns the matches to save after [finished] ends: the match itself and
+/// the next match with the winner filled in.
+/// On a draw or when there is no nextMatchId, only the match itself is returned.
 List<GameMatch> advanceWinner({
   required GameMatch finished,
   required List<GameMatch> allMatches,

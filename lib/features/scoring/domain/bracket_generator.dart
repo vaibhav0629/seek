@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:seek/features/competitions/domain/entities/competition.dart';
 import 'package:seek/features/scoring/domain/entities/game_match.dart';
 
-/// Urutan pemain berdasarkan seed (1 = teratas). Pemain tanpa seed di belakang.
+/// Orders players by seed (1 = top seed). Unseeded players come last.
 List<String> playersOrderedBySeed({
   required List<String> playerIds,
   Map<String, int> seeds = const {},
@@ -30,7 +30,7 @@ List<String> playersOrderedBySeed({
   return [for (final k in order) ranked[k]!];
 }
 
-/// Penempatan seed standar babak gugur (ukuran harus pangkat 2).
+/// Standard single-elimination seed placement (size must be a power of 2).
 List<int> bracketSeedOrder(int bracketSize) {
   assert(bracketSize >= 2 && (bracketSize & (bracketSize - 1)) == 0);
   if (bracketSize == 2) return [1, 2];
@@ -50,7 +50,7 @@ String _matchId(String competitionId, int round, int position, int totalRounds) 
   return '$competitionId-r$round-${position + 1}';
 }
 
-/// Membuat match babak gugur + [nextMatchId] / [nextMatchSide].
+/// Builds single-elimination matches with [nextMatchId] / [nextMatchSide].
 List<GameMatch> generateSingleEliminationBracket({
   required Competition competition,
 }) {
@@ -127,7 +127,7 @@ List<GameMatch> generateSingleEliminationBracket({
   return applyBracketByeAdvances(all);
 }
 
-/// Auto-advance jika lawan bye (tim kosong).
+/// Auto-advances a player whose opponent is a bye (empty team).
 List<GameMatch> applyBracketByeAdvances(List<GameMatch> matches) {
   final byId = {for (final m in matches) m.id: m};
   var changed = true;

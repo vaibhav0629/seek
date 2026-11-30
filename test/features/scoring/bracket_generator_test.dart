@@ -5,13 +5,13 @@ import 'package:seek/features/scoring/domain/entities/game_match.dart';
 
 void main() {
   group('bracketSeedOrder', () {
-    test('4 pemain', () {
+    test('4 players', () {
       expect(bracketSeedOrder(4), [1, 4, 2, 3]);
     });
   });
 
   group('generateSingleEliminationBracket', () {
-    test('4 pemain: semi + final, seeding 1v4 dan 2v3', () {
+    test('4 players: semis + final, seeding 1v4 and 2v3', () {
       final comp = Competition(
         id: 'comp-test',
         clubId: 'c1',
@@ -40,7 +40,7 @@ void main() {
       expect(fin.nextMatchId, isNull);
     });
 
-    test('2 pemain: hanya final', () {
+    test('2 players: final only', () {
       final comp = Competition(
         id: 'c2p',
         clubId: 'c1',

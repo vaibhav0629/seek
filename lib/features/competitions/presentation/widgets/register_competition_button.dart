@@ -4,7 +4,7 @@ import 'package:seek/features/auth/data/auth_providers.dart';
 import 'package:seek/features/competitions/data/competition_providers.dart';
 import 'package:seek/features/competitions/domain/entities/competition.dart';
 
-/// Daftar / keluar dari pendaftaran turnamen (fase [CompetitionStatus.registration]).
+/// Registers for a competition while registration is open.
 class RegisterCompetitionButton extends ConsumerStatefulWidget {
   const RegisterCompetitionButton({super.key, required this.competition});
 
@@ -30,12 +30,12 @@ class _RegisterCompetitionButtonState
           );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Kamu terdaftar di turnamen ini.')),
+        const SnackBar(content: Text('You are registered for this tournament.')),
       );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Gagal mendaftar: $e')),
+        SnackBar(content: Text('Failed to register: $e')),
       );
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -54,7 +54,7 @@ class _RegisterCompetitionButtonState
     if (userId == null) {
       return const FilledButton(
         onPressed: null,
-        child: Text('Login untuk mendaftar'),
+        child: Text('Sign in to register'),
       );
     }
 
@@ -65,14 +65,14 @@ class _RegisterCompetitionButtonState
       return OutlinedButton.icon(
         onPressed: null,
         icon: const Icon(Icons.check_circle_outline),
-        label: const Text('Sudah terdaftar'),
+        label: const Text('Already registered'),
       );
     }
 
     if (full) {
       return const OutlinedButton(
         onPressed: null,
-        child: Text('Kuota penuh'),
+        child: Text('Competition is full'),
       );
     }
 
@@ -85,7 +85,7 @@ class _RegisterCompetitionButtonState
               child: CircularProgressIndicator(strokeWidth: 2),
             )
           : const Icon(Icons.how_to_reg),
-      label: Text(_busy ? 'Mendaftar...' : 'Daftar turnamen'),
+      label: Text(_busy ? 'Registering...' : 'Register for tournament'),
     );
   }
 }

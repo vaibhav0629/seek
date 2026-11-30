@@ -1,10 +1,10 @@
 import 'package:seek/features/meets/domain/entities/rsvp.dart';
 import 'package:seek/features/scoring/domain/entities/game_match.dart';
-bool isPadelSport(String sport) =>
-    sport.trim().toLowerCase() == 'padel';
+/// Whether the sport is Padel.
+bool isPadelSport(String sport) => sport.trim().toLowerCase() == 'padel';
 
-/// Teams untuk round robin meet: padel genap (≥4) → ganda berpasangan;
-/// selain itu tiap pemain satu tim (1v1).
+/// Builds round-robin teams: even Padel rosters of 4+ form doubles pairs;
+/// other formats use one player per team.
 List<List<String>> teamsForMeetRoundRobin({
   required String sport,
   required List<String> playerIds,
@@ -20,6 +20,7 @@ List<List<String>> teamsForMeetRoundRobin({
   return playerIds.map((id) => [id]).toList();
 }
 
+/// Returns unique user IDs for RSVP entries with going status, ordered by join time.
 List<String> goingPlayerIdsFromRsvps(List<Rsvp> rsvps) {
   final going = rsvps.where((r) => r.status == RsvpStatus.going).toList()
     ..sort((a, b) {
@@ -46,6 +47,7 @@ List<GameMatch> generateMeetRoundRobin({
   );
 }
 
+/// Builds a single round-robin fixture list with an optional bye for odd teams.
 List<GameMatch> generateRoundRobin({
   required List<List<String>> teams,
   required String idPrefix,
@@ -53,7 +55,7 @@ List<GameMatch> generateRoundRobin({
   String? competitionId,
 }) {
   final list = List<List<String>?>.from(teams);
-  if (list.length.isOdd) list.add(null); // null = bye
+  if (list.length.isOdd) list.add(null); // Add a bye for odd team counts.
   final n = list.length;
   final matches = <GameMatch>[];
 

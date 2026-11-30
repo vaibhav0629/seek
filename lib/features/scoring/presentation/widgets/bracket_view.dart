@@ -24,7 +24,7 @@ class BracketView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (matches.isEmpty) {
-      return const Center(child: Text('Bagan belum tersedia.'));
+      return const Center(child: Text('Bracket is not available yet.'));
     }
     final byRound = <int, List<GameMatch>>{};
     for (final m in matches) {

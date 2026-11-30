@@ -17,7 +17,7 @@ class StandingsTable extends StatelessWidget {
   Widget build(BuildContext context) {
     final rows = computeStandings(matches);
     if (rows.isEmpty) {
-      return const Center(child: Text('Belum ada klasemen.'));
+      return const Center(child: Text('No standings yet.'));
     }
 
     final header = Theme.of(context)
@@ -63,7 +63,7 @@ class StandingsTable extends StatelessWidget {
       children: [
         line(
           '#',
-          Text('Tim', style: header),
+          Text('Team', style: header),
           const ['M', 'W', 'D', 'L', '+/-', 'Pts'],
           style: header,
           background: Theme.of(context).colorScheme.surfaceContainerHighest,

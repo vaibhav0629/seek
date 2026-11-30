@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:seek/features/scoring/domain/entities/game_match.dart';
 import 'package:seek/features/scoring/presentation/widgets/match_score_card.dart';
 
-/// Riwayat match yang sudah selesai, terbaru di atas.
+/// Shows completed matches, newest first.
 class MatchHistoryList extends StatelessWidget {
   const MatchHistoryList({
     super.key,
@@ -28,7 +28,7 @@ class MatchHistoryList extends StatelessWidget {
       });
 
     if (finished.isEmpty) {
-      return const Center(child: Text('Belum ada match yang selesai.'));
+      return const Center(child: Text('No completed matches yet.'));
     }
 
     return ListView.builder(
