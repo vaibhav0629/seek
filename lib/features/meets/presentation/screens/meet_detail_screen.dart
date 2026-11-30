@@ -55,7 +55,8 @@ class MeetDetailScreen extends ConsumerWidget {
       ),
       body: meetAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, stack) => Center(child: Text('Error: $error')),
+        error: (error, stack) =>
+            Center(child: Text('Unable to load meet: $error')),
         data: (meet) {
           if (meet == null) {
             return const Center(child: Text('Meet not found.'));
@@ -77,14 +78,16 @@ class MeetDetailScreen extends ConsumerWidget {
 
           return rsvpsAsync.when(
             loading: () => const Center(child: CircularProgressIndicator()),
-            error: (error, stack) => Center(child: Text('Error: $error')),
+            error: (error, stack) =>
+                Center(child: Text('Unable to load participants: $error')),
             data: (rsvps) {
               return myRsvpAsync.when(
-                loading: () =>
-                    const Center(child: CircularProgressIndicator()),
-                error: (error, stack) => Center(child: Text('Error: $error')),
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (error, stack) =>
+                    Center(child: Text('Unable to load your RSVP: $error')),
                 data: (myRsvp) {
                   final repository = ref.read(meetRepositoryProvider);
+
                   final isJoined =
                       myRsvp != null && myRsvp.status != RsvpStatus.cancelled;
 
@@ -96,6 +99,7 @@ class MeetDetailScreen extends ConsumerWidget {
                         style: Theme.of(context).textTheme.headlineMedium,
                       ),
                       const SizedBox(height: 8),
+
                       Chip(label: Text(meet.sport)),
                       const SizedBox(height: 12),
 
@@ -128,14 +132,14 @@ class MeetDetailScreen extends ConsumerWidget {
                       ),
                       _infoRow(
                         Icons.payments,
-                        'Fee',
+                        'Registration Fee',
                         meet.fee == 0 ? 'Free' : 'Rp ${meet.fee}',
                       ),
 
                       if (meet.description.isNotEmpty) ...[
                         const SizedBox(height: 20),
                         Text(
-                          'About this meet',
+                          'About This Meet',
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
                         const SizedBox(height: 8),
@@ -144,12 +148,12 @@ class MeetDetailScreen extends ConsumerWidget {
 
                       const SizedBox(height: 24),
 
-                      // Navigation to Scoring and Payments.
                       Text(
                         'Meet Tools',
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                       const SizedBox(height: 10),
+
                       Row(
                         children: [
                           Expanded(
@@ -210,13 +214,14 @@ class MeetDetailScreen extends ConsumerWidget {
                       if (myRsvp != null) ...[
                         const SizedBox(height: 8),
                         Text(
-                          'Your status: ${myRsvp.status.name.toUpperCase()}',
+                          'Your Status: ${myRsvp.status.name.toUpperCase()}',
                           textAlign: TextAlign.center,
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
                       ],
 
                       const SizedBox(height: 28),
+
                       Text(
                         'Participants (${rsvps.length})',
                         style: Theme.of(context).textTheme.titleLarge,
@@ -314,18 +319,21 @@ class MeetDetailScreen extends ConsumerWidget {
                 ),
               ],
             ),
+
             if (canManage && rsvp.status == RsvpStatus.going) ...[
               const Divider(height: 20),
+
               if (fee > 0)
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('Payment received'),
+                  title: const Text('Payment Received'),
                   value: rsvp.paid,
                   onChanged: onPaidChanged,
                 ),
+
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Checked in'),
+                title: const Text('Checked In'),
                 value: rsvp.checkedIn,
                 onChanged: onCheckInChanged,
               ),

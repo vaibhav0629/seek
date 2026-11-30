@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -62,10 +61,7 @@ class _CreateMeetScreenState extends ConsumerState<CreateMeetScreen> {
   }
 
   Future<void> _pickTime() async {
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: _time,
-    );
+    final picked = await showTimePicker(context: context, initialTime: _time);
 
     if (picked != null) {
       setState(() {
@@ -81,17 +77,13 @@ class _CreateMeetScreenState extends ConsumerState<CreateMeetScreen> {
     }
   }
 
-  Future<void> _createMeet(
-    List<Club> adminClubs,
-    String selectedClubId,
-  ) async {
+  Future<void> _createMeet(List<Club> adminClubs, String selectedClubId) async {
     if (!_formKey.currentState!.validate()) return;
 
     final userId = ref.read(currentUserIdProvider);
     if (userId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please log in first.')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Please log in first.')));
       return;
     }
 
@@ -109,9 +101,7 @@ class _CreateMeetScreenState extends ConsumerState<CreateMeetScreen> {
 
     if (startDateTime.isBefore(DateTime.now())) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please select a future date and time.'),
-        ),
+        const SnackBar(content: Text('Please select a future date and time.')),
       );
       return;
     }
@@ -133,9 +123,7 @@ class _CreateMeetScreenState extends ConsumerState<CreateMeetScreen> {
         createdAt: DateTime.now(),
       );
 
-      final meetId = await ref
-          .read(meetRepositoryProvider)
-          .createMeet(meet);
+      final meetId = await ref.read(meetRepositoryProvider).createMeet(meet);
 
       if (!mounted) return;
 
@@ -143,9 +131,8 @@ class _CreateMeetScreenState extends ConsumerState<CreateMeetScreen> {
     } catch (e) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to create Meet: $e')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Failed to create Meet: $e')));
     } finally {
       if (mounted) {
         setState(() => _isLoading = false);
@@ -168,21 +155,16 @@ class _CreateMeetScreenState extends ConsumerState<CreateMeetScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Create Meet')),
       body: clubsAsync.when(
-        loading: () => const Center(
-          child: CircularProgressIndicator(),
-        ),
-        error: (error, stack) => Center(
-          child: Text('Failed to load clubs: $error'),
-        ),
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (error, stack) =>
+            Center(child: Text('Failed to load clubs: $error')),
         data: (clubs) {
           final adminClubs = <Club>[];
           var isLoadingMembers = false;
           String? membersError;
 
           for (final club in clubs) {
-            final membersAsync = ref.watch(
-              clubMembersProvider(club.id),
-            );
+            final membersAsync = ref.watch(clubMembersProvider(club.id));
 
             if (membersAsync.isLoading) {
               isLoadingMembers = true;
@@ -198,8 +180,7 @@ class _CreateMeetScreenState extends ConsumerState<CreateMeetScreen> {
 
             final isAdmin = members.any(
               (member) =>
-                  member.userId == userId &&
-                  member.role == ClubRole.admin,
+                  member.userId == userId && member.role == ClubRole.admin,
             );
 
             if (isAdmin) {
@@ -208,9 +189,7 @@ class _CreateMeetScreenState extends ConsumerState<CreateMeetScreen> {
           }
 
           if (isLoadingMembers) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+            return const Center(child: CircularProgressIndicator());
           }
 
           if (membersError != null) {
@@ -221,16 +200,13 @@ class _CreateMeetScreenState extends ConsumerState<CreateMeetScreen> {
 
           if (adminClubs.isEmpty) {
             return const Center(
-              child: Text(
-                'You must be a club admin to create a meet.',
-              ),
+              child: Text('Only club admins can create meets.'),
             );
           }
 
-          final selectedClubId =
-              adminClubs.any((club) => club.id == _clubId)
-                  ? _clubId!
-                  : adminClubs.first.id;
+          final selectedClubId = adminClubs.any((club) => club.id == _clubId)
+              ? _clubId!
+              : adminClubs.first.id;
 
           final selectedClub = adminClubs.firstWhere(
             (club) => club.id == selectedClubId,
@@ -242,7 +218,7 @@ class _CreateMeetScreenState extends ConsumerState<CreateMeetScreen> {
               padding: const EdgeInsets.all(20),
               children: [
                 Text(
-                  'Meet Information',
+                  'Meet Details',
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
                 const SizedBox(height: 20),
@@ -250,7 +226,7 @@ class _CreateMeetScreenState extends ConsumerState<CreateMeetScreen> {
                 DropdownButtonFormField<String>(
                   initialValue: selectedClubId,
                   decoration: const InputDecoration(
-                    labelText: 'Club',
+                    labelText: 'Select Club',
                     border: OutlineInputBorder(),
                   ),
                   items: adminClubs.map((club) {
@@ -268,14 +244,13 @@ class _CreateMeetScreenState extends ConsumerState<CreateMeetScreen> {
                 TextFormField(
                   controller: _titleController,
                   decoration: const InputDecoration(
-                    labelText: 'Meet Title',
+                    labelText: 'Meet Name',
                     hintText: 'e.g. Sunday Padel Session',
                     border: OutlineInputBorder(),
                   ),
-                  validator: (value) =>
-                      value == null || value.trim().isEmpty
-                          ? 'Please enter a meet title'
-                          : null,
+                  validator: (value) => value == null || value.trim().isEmpty
+                      ? 'Please enter a meet name'
+                      : null,
                 ),
                 const SizedBox(height: 16),
 
@@ -305,10 +280,9 @@ class _CreateMeetScreenState extends ConsumerState<CreateMeetScreen> {
                     hintText: 'Enter location or venue name',
                     border: OutlineInputBorder(),
                   ),
-                  validator: (value) =>
-                      value == null || value.trim().isEmpty
-                          ? 'Please enter a venue'
-                          : null,
+                  validator: (value) => value == null || value.trim().isEmpty
+                      ? 'Please enter a venue'
+                      : null,
                 ),
                 const SizedBox(height: 16),
 
@@ -335,7 +309,7 @@ class _CreateMeetScreenState extends ConsumerState<CreateMeetScreen> {
                   controller: _capacityController,
                   keyboardType: TextInputType.number,
                   decoration: const InputDecoration(
-                    labelText: 'Maximum Players',
+                    labelText: 'Player Capacity',
                     border: OutlineInputBorder(),
                   ),
                   validator: (value) {
@@ -352,7 +326,7 @@ class _CreateMeetScreenState extends ConsumerState<CreateMeetScreen> {
                   controller: _feeController,
                   keyboardType: TextInputType.number,
                   decoration: const InputDecoration(
-                    labelText: 'Fee (IDR)',
+                    labelText: 'Registration Fee (IDR)',
                     prefixText: 'Rp ',
                     border: OutlineInputBorder(),
                   ),
@@ -371,10 +345,7 @@ class _CreateMeetScreenState extends ConsumerState<CreateMeetScreen> {
                   child: FilledButton(
                     onPressed: _isLoading
                         ? null
-                        : () => _createMeet(
-                              adminClubs,
-                              selectedClubId,
-                            ),
+                        : () => _createMeet(adminClubs, selectedClubId),
                     child: _isLoading
                         ? const CircularProgressIndicator()
                         : const Text('Create Meet'),
