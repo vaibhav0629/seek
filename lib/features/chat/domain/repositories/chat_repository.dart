@@ -9,4 +9,12 @@ abstract class ChatRepository {
   /// Pass a message with an empty id. The repository assigns the id and,
   /// if sentAt is null, the send time.
   Future<void> sendMessage(Message message);
+
+  /// Soft delete: the message stays in the chat as "This message was deleted",
+  /// but its text (and quote) is removed for good. [deletedBy] is who did it.
+  Future<void> deleteMessage({
+    required String chatId,
+    required String messageId,
+    required String deletedBy,
+  });
 }

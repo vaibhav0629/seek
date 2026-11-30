@@ -37,12 +37,14 @@ Future<void> notifyPaymentConfirmed(
 }
 
 /// Call after a chat message was sent: tells every other member of the club.
+/// If the message is a reply, the author of the original gets their own text.
 Future<void> notifyClubMembers(
   WidgetRef ref, {
   required String clubId,
   required String senderId,
   required String senderName,
   required String text,
+  String? replyToSenderId,
 }) async {
   try {
     final members = ref.read(clubMembersProvider(clubId)).value;
@@ -54,13 +56,34 @@ Future<void> notifyClubMembers(
     if (others.isEmpty) return;
 
     final clubName = ref.read(clubProvider(clubId)).value?.name ?? 'Club chat';
-    await ref.read(notificationRepositoryProvider).sendToMany(
-          toUserIds: others,
-          title: clubName,
-          body: '$senderName: $text',
-          type: 'chat',
-          route: AppRoutes.clubChat(clubId),
-        );
+    final route = AppRoutes.clubChat(clubId);
+    final repository = ref.read(notificationRepositoryProvider);
+
+    // The person who is being answered (only if they are still a member).
+    final repliedTo =
+        replyToSenderId != null && others.contains(replyToSenderId)
+            ? replyToSenderId
+            : null;
+    final everyoneElse = others.where((id) => id != repliedTo).toList();
+
+    if (repliedTo != null) {
+      await repository.send(
+        toUserId: repliedTo,
+        title: clubName,
+        body: '$senderName replied to you: $text',
+        type: 'chat',
+        route: route,
+      );
+    }
+    if (everyoneElse.isNotEmpty) {
+      await repository.sendToMany(
+        toUserIds: everyoneElse,
+        title: clubName,
+        body: '$senderName: $text',
+        type: 'chat',
+        route: route,
+      );
+    }
   } catch (e) {
     debugPrint('Could not send the chat notifications: $e');
   }
