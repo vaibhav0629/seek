@@ -1,10 +1,9 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:seek/app/router/app_routes.dart';
 import 'package:seek/features/meets/data/meet_providers.dart';
 import 'package:seek/features/meets/domain/entities/meet.dart';
-import 'package:seek/app/router/app_routes.dart';
 
 class MeetsListScreen extends ConsumerWidget {
   const MeetsListScreen({super.key});
@@ -14,16 +13,11 @@ class MeetsListScreen extends ConsumerWidget {
     final meetsAsync = ref.watch(meetsProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Meets'),
-      ),
+      appBar: AppBar(title: const Text('Upcoming Meets')),
       body: meetsAsync.when(
-        loading: () => const Center(
-          child: CircularProgressIndicator(),
-        ),
-        error: (error, stack) => Center(
-          child: Text('Failed to load meets: $error'),
-        ),
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (error, stack) =>
+            Center(child: Text('Unable to load meets: $error')),
         data: (meets) {
           if (meets.isEmpty) {
             return const Center(
@@ -34,7 +28,7 @@ class MeetsListScreen extends ConsumerWidget {
                   SizedBox(height: 12),
                   Text('No meets available yet.'),
                   SizedBox(height: 4),
-                  Text('Create a new meet to get started.'),
+                  Text('Create a meet and invite others to join!'),
                 ],
               ),
             );
@@ -49,7 +43,6 @@ class MeetsListScreen extends ConsumerWidget {
               itemCount: meets.length,
               itemBuilder: (context, index) {
                 final meet = meets[index];
-
                 return _MeetCard(meet: meet);
               },
             ),
@@ -70,8 +63,7 @@ class _MeetCard extends StatelessWidget {
     final date = MaterialLocalizations.of(context)
         .formatMediumDate(meet.startsAt);
 
-    final time =
-        TimeOfDay.fromDateTime(meet.startsAt).format(context);
+    final time = TimeOfDay.fromDateTime(meet.startsAt).format(context);
 
     return Card(
       margin: const EdgeInsets.only(bottom: 14),
@@ -98,28 +90,26 @@ class _MeetCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 12),
-              Text(
-                meet.title,
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
+
+              Text(meet.title, style: Theme.of(context).textTheme.titleLarge),
               const SizedBox(height: 8),
+
               _info(Icons.location_on, meet.venueName),
               _info(Icons.calendar_month, '$date • $time'),
               _info(
                 Icons.people,
                 '${meet.goingCount}/${meet.maxPlayers} players',
               ),
-              _info(
-                Icons.payments,
-                meet.fee == 0 ? 'Free' : 'Rp ${meet.fee}',
-              ),
+              _info(Icons.payments, meet.fee == 0 ? 'Free' : 'Rp ${meet.fee}'),
+
               const SizedBox(height: 8),
+
               const Align(
                 alignment: Alignment.centerRight,
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text('View details'),
+                    Text('View Details'),
                     SizedBox(width: 4),
                     Icon(Icons.arrow_forward, size: 16),
                   ],
