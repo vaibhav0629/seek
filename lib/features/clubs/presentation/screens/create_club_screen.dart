@@ -91,7 +91,7 @@ class _CreateClubScreenState extends ConsumerState<CreateClubScreen> {
       );
 
       final profile = await ref.read(currentUserProvider.future);
-      final ownerName = profile?.displayName ?? 'Pengguna';
+      final ownerName = profile?.displayName ?? 'User';
 
       // 3. Simpan lewat repository
       final newId = await ref
@@ -135,7 +135,7 @@ class _CreateClubScreenState extends ConsumerState<CreateClubScreen> {
                 textCapitalization: TextCapitalization.words,
                 maxLength: 40,
                 decoration: const InputDecoration(
-                  labelText: 'Nama club',
+                  labelText: 'Club name',
                   prefixIcon: Icon(Icons.groups_outlined),
                   border: OutlineInputBorder(),
                 ),
@@ -159,13 +159,13 @@ class _CreateClubScreenState extends ConsumerState<CreateClubScreen> {
                     .map((s) => DropdownMenuItem(value: s, child: Text(s)))
                     .toList(),
                 onChanged: (v) => setState(() => _sport = v),
-                validator: (v) => v == null ? 'Pilih olahraga' : null,
+                validator: (v) => v == null ? 'Select a sport' : null,
               ),
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
                 initialValue: _city,
                 decoration: const InputDecoration(
-                  labelText: 'Kota',
+                  labelText: 'City',
                   prefixIcon: Icon(Icons.place_outlined),
                   border: OutlineInputBorder(),
                 ),
