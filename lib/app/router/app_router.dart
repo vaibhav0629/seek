@@ -9,6 +9,7 @@ import 'package:seek/core/config/app_config.dart';
 import 'package:seek/core/utils/auth_refresh_notifier.dart';
 import 'package:seek/features/auth/presentation/screens/login_screen.dart';
 import 'package:seek/features/auth/presentation/screens/register_screen.dart';
+import 'package:seek/features/auth/presentation/screens/welcome_screen.dart';
 import 'package:seek/features/chat/presentation/screens/chat_screen.dart';
 import 'package:seek/features/clubs/presentation/screens/club_detail_screen.dart';
 import 'package:seek/features/clubs/presentation/screens/create_club_screen.dart';
@@ -33,22 +34,27 @@ final routerProvider = Provider<GoRouter>((ref) {
   ref.onDispose(authRefresh.dispose);
 
   return GoRouter(
-    initialLocation: AppRoutes.discover,
+    initialLocation: AppRoutes.welcome,
     refreshListenable: authRefresh,
     redirect: (context, state) {
       if (kBypassAuth) return null;
       final loggedIn = FirebaseAuth.instance.currentUser != null;
 
-      // Login and register are the only screens a logged-out user may see.
+      // Welcome, login and register are the only screens a logged-out user may see.
       final onAuthPage = state.matchedLocation == AppRoutes.login ||
           state.matchedLocation == AppRoutes.register;
+      final onWelcome = state.matchedLocation == AppRoutes.welcome;
 
-      if (!loggedIn && !onAuthPage) return AppRoutes.login;
+      if (!loggedIn && !onAuthPage && !onWelcome) return AppRoutes.login;
       if (loggedIn && onAuthPage) return AppRoutes.discover;
 
       return null;
     },
     routes: [
+      GoRoute(
+        path: AppRoutes.welcome,
+        builder: (context, state) => const WelcomeScreen(),
+      ),
       GoRoute(
         path: AppRoutes.login,
         builder: (context, state) => const LoginScreen(),
