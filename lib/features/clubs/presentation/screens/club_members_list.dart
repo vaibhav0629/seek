@@ -84,7 +84,7 @@ class ClubMembersList extends ConsumerWidget {
       if (!context.mounted) return;
       final message = error is StateError
           ? error.message.toString()
-          : 'Terjadi kesalahan, coba lagi';
+          : 'Something went wrong, please try again';
       messenger.showSnackBar(SnackBar(content: Text(message)));
     }
   }

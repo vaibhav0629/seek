@@ -112,14 +112,14 @@ class FirestoreMeetRepository implements MeetRepository {
       final paymentSnapshot = await transaction.get(paymentRef);
 
       if (!meetSnapshot.exists) {
-        throw StateError('Meet tidak ditemukan.');
+        throw StateError('Meet not found.');
       }
 
       final meet = Meet.fromMap(meetSnapshot.data()!, meetSnapshot.id);
 
       if (meet.status == MeetStatus.cancelled ||
           meet.status == MeetStatus.finished) {
-        throw StateError('Meet sudah tidak menerima peserta.');
+        throw StateError('This meet is no longer accepting participants.');
       }
 
       if (rsvpSnapshot.exists) {
@@ -129,7 +129,7 @@ class FirestoreMeetRepository implements MeetRepository {
         );
 
         if (existing.status != RsvpStatus.cancelled) {
-          throw StateError('Kamu sudah terdaftar di Meet ini.');
+          throw StateError('You are already registered for this meet.');
         }
       }
 
@@ -287,13 +287,13 @@ class FirestoreMeetRepository implements MeetRepository {
       final snapshot = await transaction.get(rsvpRef);
 
       if (!snapshot.exists) {
-        throw StateError('RSVP tidak ditemukan.');
+        throw StateError('RSVP not found.');
       }
 
       final rsvp = Rsvp.fromMap(snapshot.data()!, snapshot.id);
 
       if (rsvp.status != RsvpStatus.going) {
-        throw StateError('Hanya peserta yang berstatus going yang bisa check-in.');
+        throw StateError('Only confirmed participants can check in.');
       }
 
       transaction.update(rsvpRef, {
