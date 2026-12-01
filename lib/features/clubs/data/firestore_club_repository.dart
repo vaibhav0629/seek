@@ -128,7 +128,7 @@ class FirestoreClubRepository implements ClubRepository {
       if (!clubSnap.exists || !memberSnap.exists) return;
 
       if (clubSnap.data()?['ownerId'] == userId) {
-        throw StateError('Owner harus mentransfer kepemilikan sebelum keluar');
+        throw StateError('The owner must transfer ownership before leaving');
       }
 
       final currentCount =
