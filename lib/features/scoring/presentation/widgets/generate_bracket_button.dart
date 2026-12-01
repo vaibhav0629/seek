@@ -5,7 +5,7 @@ import 'package:seek/features/competitions/domain/entities/competition.dart';
 import 'package:seek/features/scoring/data/match_providers.dart';
 import 'package:seek/features/scoring/domain/bracket_generator.dart';
 
-/// Membuat bagan babak gugur dari pemain terdaftar + seeding.
+/// Generates a single-elimination bracket from registered players and seeds.
 class GenerateBracketButton extends ConsumerStatefulWidget {
   const GenerateBracketButton({super.key, required this.competition});
 
@@ -24,7 +24,7 @@ class _GenerateBracketButtonState extends ConsumerState<GenerateBracketButton> {
     if (comp.playerIds.length < 2) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Minimal 2 pemain terdaftar untuk bagan.')),
+        const SnackBar(content: Text('At least 2 registered players are required.')),
       );
       return;
     }
@@ -43,7 +43,7 @@ class _GenerateBracketButtonState extends ConsumerState<GenerateBracketButton> {
       if (matches.isEmpty) {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Tidak ada match yang bisa dibuat.')),
+          const SnackBar(content: Text('No matches could be generated.')),
         );
         return;
       }
@@ -53,12 +53,12 @@ class _GenerateBracketButtonState extends ConsumerState<GenerateBracketButton> {
           );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Bagan dibuat (${matches.length} match).')),
+        SnackBar(content: Text('Bracket generated (${matches.length} matches).')),
       );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Gagal membuat bagan: $e')),
+        SnackBar(content: Text('Failed to generate bracket: $e')),
       );
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -77,7 +77,7 @@ class _GenerateBracketButtonState extends ConsumerState<GenerateBracketButton> {
               child: CircularProgressIndicator(strokeWidth: 2),
             )
           : const Icon(Icons.account_tree_outlined),
-      label: Text(_busy ? 'Membuat bagan...' : 'Generate bracket + seeding'),
+      label: Text(_busy ? 'Generating bracket...' : 'Generate bracket + seeding'),
     );
   }
 }

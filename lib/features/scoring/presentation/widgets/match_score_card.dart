@@ -85,12 +85,12 @@ class MatchScoreCard extends StatelessWidget {
               if (finished && winner == null)
                 const Padding(
                   padding: EdgeInsets.only(top: 6),
-                  child: Text('Seri (1 poin masing-masing)'),
+                  child: Text('Draw (1 point each)'),
                 ),
               if (onTap != null && !finished)
                 const Padding(
                   padding: EdgeInsets.only(top: 6),
-                  child: Text('Ketuk untuk input skor'),
+                  child: Text('Tap to enter score'),
                 ),
             ],
           ),
@@ -100,8 +100,8 @@ class MatchScoreCard extends StatelessWidget {
   }
 
   String _statusText(MatchStatus s) => switch (s) {
-    MatchStatus.scheduled => 'Terjadwal',
-    MatchStatus.inProgress => 'Berlangsung',
-    MatchStatus.finished => 'Selesai',
+    MatchStatus.scheduled => 'Scheduled',
+    MatchStatus.inProgress => 'In progress',
+    MatchStatus.finished => 'Finished',
   };
 }

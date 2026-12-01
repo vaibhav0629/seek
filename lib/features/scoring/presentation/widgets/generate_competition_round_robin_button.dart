@@ -5,7 +5,7 @@ import 'package:seek/features/competitions/domain/entities/competition.dart';
 import 'package:seek/features/scoring/data/match_providers.dart';
 import 'package:seek/features/scoring/domain/round_robin.dart';
 
-/// Jadwal round robin turnamen dari daftar [playerIds].
+/// Generates a round-robin schedule for a competition from its [playerIds].
 class GenerateCompetitionRoundRobinButton extends ConsumerStatefulWidget {
   const GenerateCompetitionRoundRobinButton({
     super.key,
@@ -28,7 +28,7 @@ class _GenerateCompetitionRoundRobinButtonState
     if (comp.playerIds.length < 2) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Minimal 2 pemain terdaftar.')),
+        const SnackBar(content: Text('At least 2 registered players are required.')),
       );
       return;
     }
@@ -50,12 +50,12 @@ class _GenerateCompetitionRoundRobinButtonState
           );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Jadwal dibuat (${matches.length} match).')),
+        SnackBar(content: Text('Schedule generated (${matches.length} matches).')),
       );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Gagal: $e')),
+        SnackBar(content: Text('Failed to generate schedule: $e')),
       );
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -75,7 +75,7 @@ class _GenerateCompetitionRoundRobinButtonState
             )
           : const Icon(Icons.event_note),
       label: Text(
-        _busy ? 'Membuat jadwal...' : 'Generate jadwal round robin',
+        _busy ? 'Generating schedule...' : 'Generate round-robin schedule',
       ),
     );
   }

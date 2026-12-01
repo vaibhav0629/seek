@@ -11,8 +11,7 @@ abstract class MatchRepository {
   Future<void> saveMatches(List<GameMatch> matches);
 
   /// Records the final score and marks the match finished.
-  /// Moving the winner into the next bracket slot is the bracket logic's
-  /// job (Member 5), not the repository's.
+  /// Moving the winner into the next bracket slot is bracket logic's job.
   Future<void> updateScore({
     required String matchId,
     required int scoreA,

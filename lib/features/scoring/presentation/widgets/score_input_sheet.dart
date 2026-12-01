@@ -49,7 +49,7 @@ class _ScoreInputSheetState extends State<ScoreInputSheet> {
   late int _b = widget.match.scoreB ?? 0;
   bool _saving = false;
 
-  // Match turnamen harus ada pemenang, round robin boleh seri.
+  
   bool get _isTournament => widget.match.competitionId != null;
   bool get _drawNotAllowed => _isTournament && _a == _b;
   bool get _isPadel =>
@@ -105,12 +105,12 @@ class _ScoreInputSheetState extends State<ScoreInputSheet> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('Input skor', style: Theme.of(context).textTheme.titleMedium),
+            Text('Enter score', style: Theme.of(context).textTheme.titleMedium),
             if (_isPadel)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(
-                  'Padel: isi jumlah set yang dimenangkan (0–$_maxSetsWon).',
+                  'Padel: enter sets won (0–$_maxSetsWon).',
                   style: Theme.of(context).textTheme.bodySmall,
                   textAlign: TextAlign.center,
                 ),
@@ -134,14 +134,14 @@ class _ScoreInputSheetState extends State<ScoreInputSheet> {
             if (_drawNotAllowed)
               const Padding(
                 padding: EdgeInsets.only(top: 12),
-                child: Text('Match turnamen tidak boleh seri.'),
+                child: Text('Tournament matches cannot end in a draw.'),
               ),
             const SizedBox(height: 16),
             SizedBox(
               width: double.infinity,
               child: FilledButton(
                 onPressed: (_saving || _drawNotAllowed) ? null : _save,
-                child: Text(_saving ? 'Menyimpan...' : 'Simpan skor'),
+                child: Text(_saving ? 'Saving...' : 'Save score'),
               ),
             ),
           ],

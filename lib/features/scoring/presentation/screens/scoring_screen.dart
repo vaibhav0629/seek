@@ -38,14 +38,14 @@ class ScoringScreen extends ConsumerWidget {
         if (meet == null) {
           return Scaffold(
             appBar: AppBar(title: const Text('Scoring')),
-            body: const Center(child: Text('Meet tidak ditemukan.')),
+            body: const Center(child: Text('Meet not found.')),
           );
         }
         if (!AppOptions.supportsScoring(meet.sport)) {
           return Scaffold(
             appBar: AppBar(title: const Text('Scoring')),
             body: const Center(
-              child: Text('Scoring hanya tersedia untuk basket dan padel.'),
+              child: Text('Scoring is only available for Basketball and Padel.'),
             ),
           );
         }
@@ -77,12 +77,12 @@ class _ScoringBody extends ConsumerWidget {
       length: 3,
       child: Scaffold(
         appBar: AppBar(
-          title: Text('Scoring - ${meet.title}'),
+          title: Text('Scoring — ${meet.title}'),
           bottom: const TabBar(
             tabs: [
               Tab(text: 'Match'),
-              Tab(text: 'Klasemen'),
-              Tab(text: 'Riwayat'),
+              Tab(text: 'Standings'),
+              Tab(text: 'History'),
             ],
           ),
         ),
@@ -166,8 +166,8 @@ class _EmptySchedule extends StatelessWidget {
   Widget build(BuildContext context) {
     return rsvpsAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, _) => Center(child: Text('Error RSVP: $e')),
-      data: (rsvps) {
+          error: (e, _) => Center(child: Text('RSVP error: $e')),
+          data: (rsvps) {
         final going =
             rsvps.where((r) => r.status == RsvpStatus.going).length;
         return Center(
@@ -176,10 +176,10 @@ class _EmptySchedule extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Text('Belum ada jadwal match.'),
+                const Text('No matches scheduled yet.'),
                 const SizedBox(height: 8),
                 Text(
-                  '$going peserta going',
+                  '$going players going',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
                 if (canManage) ...[
@@ -193,7 +193,7 @@ class _EmptySchedule extends StatelessWidget {
                   const Padding(
                     padding: EdgeInsets.only(top: 16),
                     child: Text(
-                      'Hanya pembuat meet atau admin klub yang bisa membuat jadwal.',
+                      'Only the meet organizer or a club admin can generate the schedule.',
                       textAlign: TextAlign.center,
                     ),
                   ),

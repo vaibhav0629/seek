@@ -30,18 +30,18 @@ class CompetitionScreen extends ConsumerWidget {
     final compAsync = ref.watch(competitionProvider(competitionId));
     return compAsync.when(
       loading: () => Scaffold(
-        appBar: AppBar(title: const Text('Tournament')),
+        appBar: AppBar(title: const Text('Loading tournament...')),
         body: const Center(child: CircularProgressIndicator()),
       ),
       error: (e, _) => Scaffold(
         appBar: AppBar(title: const Text('Tournament')),
-        body: Center(child: Text('Error: $e')),
+        body: Center(child: Text('Error loading tournament: $e')),
       ),
       data: (comp) {
         if (comp == null) {
           return Scaffold(
             appBar: AppBar(title: const Text('Tournament')),
-            body: const Center(child: Text('Tournament tidak ditemukan.')),
+            body: const Center(child: Text('Tournament not found.')),
           );
         }
         return _CompetitionBody(competition: comp);
@@ -56,9 +56,9 @@ class _CompetitionBody extends ConsumerWidget {
   final Competition competition;
 
   String _statusLabel(CompetitionStatus s) => switch (s) {
-        CompetitionStatus.registration => 'Pendaftaran',
-        CompetitionStatus.inProgress => 'Berlangsung',
-        CompetitionStatus.finished => 'Selesai',
+        CompetitionStatus.registration => 'Registration',
+        CompetitionStatus.inProgress => 'In progress',
+        CompetitionStatus.finished => 'Finished',
       };
 
   @override
@@ -81,11 +81,11 @@ class _CompetitionBody extends ConsumerWidget {
     return matchesAsync.when(
       loading: () => Scaffold(
         appBar: AppBar(title: Text(competition.title)),
-        body: const Center(child: CircularProgressIndicator()),
+        body: const Center(child: Text('Loading tournament matches...')),
       ),
       error: (e, _) => Scaffold(
-        appBar: AppBar(title: Text(competition.title)),
-        body: Center(child: Text('Error: $e')),
+        appBar: AppBar(title: Text('Error loading ${competition.title}')),
+        body: Center(child: Text('Error loading tournament matches: $e')),
       ),
       data: (matches) {
         final header = _CompetitionHeader(
@@ -107,7 +107,7 @@ class _CompetitionBody extends ConsumerWidget {
                     competition.status == CompetitionStatus.registration) ...[
                   const SizedBox(height: 24),
                   const Text(
-                    'Setelah pemain cukup, buat jadwal atau bagan:',
+                    'Once enough players have registered, generate the schedule or bracket:',
                     style: TextStyle(fontWeight: FontWeight.w500),
                   ),
                   const SizedBox(height: 12),
@@ -133,8 +133,8 @@ class _CompetitionBody extends ConsumerWidget {
                 bottom: const TabBar(
                   tabs: [
                     Tab(text: 'Match'),
-                    Tab(text: 'Klasemen'),
-                    Tab(text: 'Riwayat'),
+                    Tab(text: 'Standings'),
+                    Tab(text: 'History'),
                   ],
                 ),
               ),
@@ -296,7 +296,7 @@ class _CompetitionHeader extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               'Status: $statusLabel · '
-              '${competition.playerIds.length}/${competition.maxPlayers} pemain',
+              '${competition.playerIds.length}/${competition.maxPlayers} players',
             ),
             if (championName != null) ...[
               const SizedBox(height: 8),
@@ -305,7 +305,7 @@ class _CompetitionHeader extends StatelessWidget {
                   const Icon(Icons.emoji_events, size: 20),
                   const SizedBox(width: 8),
                   Text(
-                    'Juara: $championName',
+                    'Champion: $championName',
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ],
