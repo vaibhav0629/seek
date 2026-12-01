@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// A centered loading spinner with an optional label.
+/// The loading screen
 /// Use it for the `loading:` branch of `.when(...)`.
 class LoadingView extends StatelessWidget {
   const LoadingView({super.key, this.label});
@@ -9,14 +9,23 @@ class LoadingView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const CircularProgressIndicator(),
+          Text(
+            'seek',
+            style: theme.textTheme.displaySmall?.copyWith(
+              color: theme.colorScheme.primary,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 2,
+            ),
+          ),
           if (label != null) ...[
             const SizedBox(height: 12),
-            Text(label!, style: Theme.of(context).textTheme.bodyMedium),
+            Text(label!, style: theme.textTheme.bodyMedium),
           ],
         ],
       ),
