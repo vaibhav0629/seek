@@ -89,7 +89,7 @@ class ClubHeader extends StatelessWidget {
               if (club.createdAt != null) ...[
                 const SizedBox(width: 16),
                 Text(
-                  'Dibuat ${_date(club.createdAt!)}',
+                  'Created ${_date(club.createdAt!)}',
                   style: textTheme.bodySmall,
                 ),
               ],
