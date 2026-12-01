@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:seek/app/router/app_routes.dart';
 import 'package:seek/core/config/app_options.dart';
 import 'package:seek/features/clubs/data/club_providers.dart';
 import 'package:seek/features/clubs/domain/entities/club.dart';
@@ -69,20 +70,20 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'Filter club',
+                  'Filter clubs',
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
                 const SizedBox(height: 16),
                 DropdownButtonFormField<String?>(
                   initialValue: sport,
                   decoration: const InputDecoration(
-                    labelText: 'Olahraga',
+                    labelText: 'Sport',
                     border: OutlineInputBorder(),
                   ),
                   items: [
                     const DropdownMenuItem<String?>(
                       value: null,
-                      child: Text('Semua olahraga'),
+                      child: Text('All sports'),
                     ),
                     ...sports.map(
                       (value) => DropdownMenuItem<String?>(
@@ -97,13 +98,13 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                 DropdownButtonFormField<String?>(
                   initialValue: city,
                   decoration: const InputDecoration(
-                    labelText: 'Kota',
+                    labelText: 'City',
                     border: OutlineInputBorder(),
                   ),
                   items: [
                     const DropdownMenuItem<String?>(
                       value: null,
-                      child: Text('Semua kota'),
+                      child: Text('All cities'),
                     ),
                     ...cities.map(
                       (value) => DropdownMenuItem<String?>(
@@ -125,7 +126,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                       });
                       Navigator.pop(context);
                     },
-                    child: const Text('Terapkan filter'),
+                    child: const Text('Apply filters'),
                   ),
                 ),
               ],
@@ -144,15 +145,15 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
         title: const Text('Discover'),
         actions: [
           IconButton(
-            tooltip: 'Buat club',
-            onPressed: () => context.push('/clubs/create'),
+            tooltip: 'Create club',
+            onPressed: () => context.push(AppRoutes.newClub),
             icon: const Icon(Icons.add),
           ),
         ],
       ),
       body: clubsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) => const Center(child: Text('Gagal memuat club')),
+        error: (_, _) => const Center(child: Text('Failed to load clubs')),
         data: (clubs) {
           final filtered = _filterClubs(clubs);
           final hasFilter =
@@ -169,7 +170,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                       child: TextField(
                         controller: _searchController,
                         decoration: InputDecoration(
-                          hintText: 'Cari club, olahraga, atau kota',
+                          hintText: 'Search by club, sport, or city',
                           prefixIcon: const Icon(Icons.search),
                           suffixIcon: _searchController.text.isEmpty
                               ? null
@@ -204,19 +205,19 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                   child: TextButton.icon(
                     onPressed: _clearFilters,
                     icon: const Icon(Icons.filter_alt_off, size: 18),
-                    label: const Text('Hapus pencarian/filter'),
+                    label: const Text('Clear search/filters'),
                   ),
                 ),
               Expanded(
                 child: filtered.isEmpty
                     ? ClubEmptyState(
                         message: hasFilter
-                            ? 'Club yang sesuai tidak ditemukan'
-                            : 'Belum ada club publik',
-                        actionLabel: hasFilter ? 'Hapus filter' : 'Buat Club',
+                            ? 'No matching clubs found'
+                            : 'No public clubs yet',
+                        actionLabel: hasFilter ? 'Clear filters' : 'Create Club',
                         onAction: hasFilter
                             ? _clearFilters
-                            : () => context.push('/clubs/create'),
+                            : () => context.push(AppRoutes.newClub),
                       )
                     : ListView.builder(
                         padding: const EdgeInsets.only(top: 4, bottom: 24),
@@ -225,7 +226,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                           final club = filtered[index];
                           return ClubCard(
                             club: club,
-                            onTap: () => context.push('/clubs/${club.id}'),
+                            onTap: () => context.push(AppRoutes.club(club.id)),
                           );
                         },
                       ),
