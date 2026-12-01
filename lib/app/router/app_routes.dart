@@ -6,7 +6,8 @@
 class AppRoutes {
   AppRoutes._();
 
-  // Login and the four bottom tabs
+  // Welcome, login and the four bottom tabs
+  static const welcome = '/welcome';
   static const login = '/login';
   static const register = '/register';
   static const discover = '/discover';

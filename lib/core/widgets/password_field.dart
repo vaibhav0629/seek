@@ -30,7 +30,9 @@ class _PasswordFieldState extends State<PasswordField> {
       obscureText: _hidden,
       validator: widget.validator,
       suffixIcon: IconButton(
-        icon: Icon(_hidden ? Icons.visibility_off_outlined : Icons.visibility_outlined),
+        icon: Icon(
+          _hidden ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+        ),
         onPressed: () => setState(() => _hidden = !_hidden),
       ),
     );

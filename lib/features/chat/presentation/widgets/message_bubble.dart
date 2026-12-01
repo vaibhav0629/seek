@@ -30,7 +30,7 @@ class MessageBubble extends StatelessWidget {
   String get _deletedLabel {
     final byAuthor =
         message.deletedBy == null || message.deletedBy == message.senderId;
-    if (!byAuthor) return 'This message was removed by an admin';
+    if (!byAuthor) return 'This message was removed by admin';
     return isMine ? 'You deleted this message' : 'This message was deleted';
   }
 
