@@ -152,7 +152,10 @@ Future<void> leaveMeetWithNotifications(
   await meets.leaveMeet(meetId: meetId, userId: userId);
 
   try {
-    final after = await meets.watchRsvps(meetId).first;
+    final after = await meets
+        .watchRsvps(meetId)
+        .firstWhere((list) => !list.any((r) => r.userId == userId))
+        .timeout(const Duration(seconds: 5), onTimeout: () => const []);
     final promoted = after
         .where((r) => r.status == RsvpStatus.going && waitingBefore.contains(r.userId))
         .map((r) => r.userId)

@@ -57,6 +57,7 @@ class FirestoreMeetRepository implements MeetRepository {
     return _rsvps(meetId).snapshots().map((snapshot) {
       final rsvps = snapshot.docs
           .map((doc) => Rsvp.fromMap(doc.data(), doc.id))
+          .where((r) => r.status != RsvpStatus.cancelled)
           .toList();
 
       rsvps.sort((a, b) {
@@ -76,7 +77,8 @@ class FirestoreMeetRepository implements MeetRepository {
   }) {
     return _rsvps(meetId).doc(userId).snapshots().map((doc) {
       if (!doc.exists) return null;
-      return Rsvp.fromMap(doc.data()!, doc.id);
+      final rsvp = Rsvp.fromMap(doc.data()!, doc.id);
+      return rsvp.status == RsvpStatus.cancelled ? null : rsvp;
     });
   }
 
